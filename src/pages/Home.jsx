@@ -1,16 +1,54 @@
-import { useEffect,useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { fetchChats } from '../app/slices/chatSlice';
-import { clearCurrentChatId, fetchSearchByChatId, setCurrentChatId, fetchSearchResult } from '../app/slices/searchSlice';
+import {
+  clearCurrentChatId,
+  fetchSearchByChatId,
+  setCurrentChatId,
+  fetchSearchResult,
+} from '../app/slices/searchSlice';
 import { Edit } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 const Home = () => {
+
+  const [open, setOpen] = useState(false);
+  const [actionOpen, setActionOpen] = useState(false);
+  const menuRef = useRef(null);
+  
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setActionOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const toggleSidebar = () => {
+    setOpen((prev) => !prev);
+  };
+  const handleClose = () =>{
+    setOpen(false)
+  }
+
+ const openActionMenu = (id) => {
+  setActionOpen((prev) => (prev === id ? null : id));
+};
+
   const dispatch = useAppDispatch();
   const { chatList, loading, error } = useAppSelector((state) => state.chat);
   const [query, setQuery] = useState('');
-  const { results, searchLoading, searchErrorerror, currentChatId } = useAppSelector((state) => state.search);
+  const {
+    results,
+    searchLoading,
+    searchErrorerror,
+    currentChatId,
+  } = useAppSelector((state) => state.search);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -18,103 +56,133 @@ const Home = () => {
       return;
     }
     try {
-      // Pass chatId if exists, else only prompt
-      const payload = currentChatId ? { chatId: currentChatId, prompt: query } : { prompt: query };
+      const payload = currentChatId
+        ? { chatId: currentChatId, prompt: query }
+        : { prompt: query };
       await dispatch(fetchSearchResult(payload));
       setQuery('');
       dispatch(fetchChats());
     } catch {
-      // Error is handled in Redux state
+      // handled in redux
     }
   };
+
   useEffect(() => {
     dispatch(fetchChats());
   }, [dispatch]);
+
   const handleNewChat = () => {
-    console.log('New chat');
     dispatch(clearCurrentChatId());
   };
+
   const handleChat = (chatId) => {
     dispatch(fetchSearchByChatId(chatId));
     dispatch(setCurrentChatId(chatId));
   };
-    return (
-      <div className="min-h-full m-2 p-4 grid grid-cols-1 lg:grid-cols-[260px_1fr]">
-        <div className="grid gap-6">
+
+  return (
+    <div className='cust_flex'>
+      <div>
+        
+        <div className={`history_section ${open ? "show" : ""}`}>
           {loading ? (
-            <div className="flex justify-center items-center py-8">
+            <div>
               <span>Loading chats...</span>
             </div>
           ) : error ? (
-            <div className="text-red-500 text-center py-4">{error}</div>
+            <div>{error}</div>
           ) : chatList && chatList.length ? (
-            <div className="text-xs uppercase text-zinc-500 mb-2 px-3">
-              <div
-                className="px-4 py-3 flex items-center gap-2 text-zinc-700 font-medium cursor-pointer hover:bg-gray-50 rounded-lg"
-                onClick={handleNewChat}
-                onTouchEnd={handleNewChat}
-              >
-                <Edit className="w-4 h-4" />
-                <span>New Chat</span>
+            <div>
+              <div className='new_chat_main_div'>
+                <div className='new_chat_div' onClick={handleNewChat} onTouchEnd={handleNewChat}>
+                  <Edit />
+                  <span>New Chat</span>
+                </div>
+                <img src='src/assets/close.png' className='close_button' onClick={handleClose}/>
               </div>
-              <div className="px-4 mt-3 text-sm text-gray-500 font-medium">Chats</div>
-              <div className="mt-1 flex-1 h-[350px] overflow-y-auto">
+              {/* <div>Chats</div> */}
+              <div className='chat_list_history'>
                 {chatList.map((chat, idx) => (
+                  <div className='flex justify-between items-center w-100 chat_item'>
                   <button
                     type="button"
                     key={chat._id || idx}
-                    className={`w-full text-left px-3 py-2 text-sm truncate rounded
-                      ${
-                        currentChatId === chat._id
-                          ? 'bg-zinc-100 text-zinc-900'
-                          : 'text-zinc-700 hover:bg-zinc-50'
-                      }`}
                     onClick={() => handleChat(chat._id)}
                     onTouchEnd={() => handleChat(chat._id)}
                   >
                     {chat.name || 'Untitled Chat'}
                   </button>
+                   <div className='action_div' ref={menuRef}>
+                    <img src='src/assets/more.png' className='more_icons'  onClick={() => openActionMenu(chat._id)}/>
+                    {actionOpen  === chat._id && (
+                      <div className="inner_action">
+                        <button onClick={() => console.log("Delete clicked")}>
+                          <img src="src/assets/delete.png" className="delete" alt="delete" />
+                           <span className='label_name'>Delete</span>
+                        </button>
+                      </div>
+                    )}
+                     
+                   </div>
+                  </div>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="text-gray-500">No chat yet.</p>
+            <p>No chat yet.</p>
           )}
-        </div>
-        <div className="grid gap-6">
-        {searchLoading ? (
-          <span>Loading results...</span>
-            ) : results && results.length > 0 ? (
-            results.map((result, idx) => (
-              <div key={result._id || idx} className="flex flex-col gap-4 h-full justify-center">
-                <div className="flex w-full">
-                  <div className="bg-[#f4f4f4] rounded-lg px-3 py-1 text-[16px] text-gray-700 max-w-[60%] ml-auto">
-                    {result.prompt}
-                  </div>
-                </div>
-                <div className="flex w-full">
-                  <div className="px-4 py-2 text-sm mr-auto"></div>
-                  {/* <div> {result.result}</div> */}
-                  <div className="prose max-w-none">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{result.result}</ReactMarkdown>
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            <p className="text-gray-500">No results yet.</p>
-          )}
-
-          <div className="flex items-center gap-2">
-            <input className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white/70 dark:bg-zinc-900/70 px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="Search..." value={query} onChange={(e) => setQuery(e.target.value)} />
-            <button className="btn btn-primary" type="button" onClick={handleSubmit} disabled={loading}>
-              {searchLoading ? 'Searching...' : 'Search'}
-            </button>
-          </div>
-          {searchErrorerror && <div className="text-red-500 text-sm mt-2">{searchErrorerror}</div>}
         </div>
       </div>
-    );
+
+      <div className='chat_main_inner_setion'>    
+        <div className='header_section'>
+            <div className='flex items-center'>
+              <img src='src/assets/toggle.png' onClick={toggleSidebar} className='toggle_button'/>
+              <p className='text-white'>Logo</p>
+            </div>
+        </div>    
+        <div className='chat_section'>
+        <div className="inner_div">
+          <div className="result">
+            {searchLoading ? (
+              <span className='text-center block text-base'>Loading results...</span>
+            ) : results && results.length > 0 ? (
+              results.map((result, idx) => (
+                <div key={result._id || idx}>
+                  <div>
+                    <div>{result.prompt}</div>
+                  </div>
+                  <div>
+                    <div>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {result.result}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className='simple_text'>What are you working on?</p>
+            )}
+          </div>
+          <form onSubmit={handleSubmit} className='chat_boat_section'>
+            <input
+              placeholder="Ask anything..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className='chat_input'
+            />
+            <button type="submit" disabled={loading}>
+              {/* {searchLoading ? 'Searching...' : 'Search'} */}
+              <img src='/src/assets/arrow_up.svg' className='search_button'/>
+            </button>
+          </form>
+        </div>
+        {searchErrorerror && <div>{searchErrorerror}</div>}
+          </div>
+      </div>
+    </div>
+  );
 };
 
 export default Home;
