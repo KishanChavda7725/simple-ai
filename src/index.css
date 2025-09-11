@@ -50,9 +50,9 @@ h1,h2,h3,h4,h5,h6,p,ul{
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  padding: 10px;
 }
 .history_section{
-  padding: 20px;
   background-color: var(--primary);
   color: var(--pure_white);
   height: 100%;
@@ -72,9 +72,7 @@ h1,h2,h3,h4,h5,h6,p,ul{
   height: calc(100% - 20%);
   margin-top: 10px;
 }
-.new_chat_main_div{
-  margin-bottom: 20px;
-}
+
 .new_chat_div{
   display: flex;
   align-items: center;
@@ -158,6 +156,12 @@ h1,h2,h3,h4,h5,h6,p,ul{
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: #181818;
+  z-index: 10;
+  border-bottom: 1px solid #80808029;
+  padding: 20px;
 }
 .search_button{
   width: 30px;
