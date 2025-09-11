@@ -1,11 +1,19 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { getAllChat } from "../api";
+import { getAllChat, deleteChat } from "../api";
 import { ChatResult } from "../../interface/search.interface";
 
 export const fetchChats = createAsyncThunk("chat/fetchChats", async () => {
   const res = await getAllChat();
   return res || [];
 });
+
+export const deleteChats = createAsyncThunk(
+  "chat/deleteChats",
+  async (chatId: string) => {
+    const res = await deleteChat(chatId);
+    return res || [];
+  }
+);
 
 interface ChatState {
   chatList: ChatResult[];
@@ -35,6 +43,17 @@ const chatSlice = createSlice({
         state.chatList = Array.isArray(action.payload)
           ? action.payload
           : action.payload?.data ?? [];
+      })
+      .addCase(deleteChats.rejected, (state) => {
+        state.loading = false;
+        state.error = "Failed to load chats.";
+      })
+      .addCase(deleteChats.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(deleteChats.fulfilled, (state, action) => {
+        state.loading = false;
       })
       .addCase(fetchChats.rejected, (state) => {
         state.loading = false;

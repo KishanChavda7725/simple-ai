@@ -38,3 +38,8 @@ export type ChatResponse = {
   message: string;
   data: SearchResult[];
 };
+
+export type ChatDeleteResponse = {
+  status: string;
+  message: string;
+};

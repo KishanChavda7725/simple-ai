@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { fetchChats } from '../app/slices/chatSlice';
+import { fetchChats, deleteChats } from '../app/slices/chatSlice';
 import {
   clearCurrentChatId,
   fetchSearchByChatId,
@@ -17,12 +17,17 @@ const Home = () => {
   const [actionOpen, setActionOpen] = useState(false);
   const menuRef = useRef(null);
   
+  
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        const clickedInsideAnyMenu = Object.values(menuRef.current).some(
+          (ref) => ref && typeof ref.contains === 'function' && ref.contains(e.target)
+        );
+      if (!clickedInsideAnyMenu) {
         setActionOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -80,6 +85,15 @@ const Home = () => {
     dispatch(setCurrentChatId(chatId));
   };
 
+  const handelChatDelete = async (chatId) => {
+    try {
+      await dispatch(deleteChats(chatId));
+      dispatch(fetchChats());
+    } catch {
+      // handled in redux
+    }
+  }
+
   return (
     <div className='cust_flex'>
       <div>
@@ -103,7 +117,7 @@ const Home = () => {
               {/* <div>Chats</div> */}
               <div className='chat_list_history'>
                 {chatList.map((chat, idx) => (
-                  <div className='flex justify-between items-center w-100 chat_item'>
+                  <div key={chat._id || idx} className='flex justify-between items-center w-100 chat_item'>
                   <button
                     type="button"
                     key={chat._id || idx}
@@ -112,17 +126,16 @@ const Home = () => {
                   >
                     {chat.name || 'Untitled Chat'}
                   </button>
-                   <div className='action_div' ref={menuRef}>
+                   <div className='action_div' onClick={(e) => e.stopPropagation()} ref={(el) => (menuRef.current = { ...menuRef.current, [chat._id]: el }) }>
                     <img src='src/assets/more.png' className='more_icons'  onClick={() => openActionMenu(chat._id)}/>
                     {actionOpen  === chat._id && (
                       <div className="inner_action">
-                        <button onClick={() => console.log("Delete clicked")}>
+                        <button type='button' onClick={() => handelChatDelete(chat._id)}>
                           <img src="src/assets/delete.png" className="delete" alt="delete" />
                            <span className='label_name'>Delete</span>
                         </button>
                       </div>
                     )}
-                     
                    </div>
                   </div>
                 ))}

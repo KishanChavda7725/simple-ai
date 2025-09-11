@@ -5,6 +5,7 @@ import {
   SearchGeminiResponse,
   AllChatResponse,
   ChatResponse,
+  ChatDeleteResponse,
 } from "../interface/search.interface";
 
 // Calls the Node server's /search endpoint with a POST request
@@ -30,5 +31,11 @@ export async function getAllChat(): Promise<AllChatResponse> {
 // Calls the Node server's /search endpoint with a POST request
 export async function getSearch(chatId: string): Promise<ChatResponse> {
   const res = await http.get<ChatResponse>("/chat/" + chatId);
+  return res.data;
+}
+
+// Calls the Node server's /search endpoint with a POST request
+export async function deleteChat(chatId: string): Promise<ChatDeleteResponse> {
+  const res = await http.delete<ChatDeleteResponse>("/delete/" + chatId);
   return res.data;
 }

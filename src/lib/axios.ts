@@ -1,10 +1,13 @@
 import axios from "axios";
-import { API_BASE_URL } from "../app/config";
+import { API_BASE_URL, API_ACCESS_KEY } from "../app/config";
 
 export const http = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: false,
   timeout: 15000,
+  headers: {
+    "x-api-access-key": API_ACCESS_KEY,
+  },
 });
 
 http.interceptors.request.use((config) => {
