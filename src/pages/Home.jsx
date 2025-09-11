@@ -112,7 +112,7 @@ const Home = () => {
                   <Edit />
                   <span>New Chat</span>
                 </div>
-                <img src='src/assets/close.png' className='close_button' onClick={handleClose}/>
+                <img src='/assets/close.png' className='close_button' onClick={handleClose}/>
               </div>
               {/* <div>Chats</div> */}
               <div className='chat_list_history'>
@@ -127,11 +127,11 @@ const Home = () => {
                     {chat.name || 'Untitled Chat'}
                   </button>
                    <div className='action_div' onClick={(e) => e.stopPropagation()} ref={(el) => (menuRef.current = { ...menuRef.current, [chat._id]: el }) }>
-                    <img src='src/assets/more.png' className='more_icons'  onClick={() => openActionMenu(chat._id)}/>
+                    <img src='/assets/more.png' className='more_icons'  onClick={() => openActionMenu(chat._id)}/>
                     {actionOpen  === chat._id && (
                       <div className="inner_action">
                         <button type='button' onClick={() => handelChatDelete(chat._id)}>
-                          <img src="src/assets/delete.png" className="delete" alt="delete" />
+                          <img src="/assets/delete.png" className="delete" alt="delete" />
                            <span className='label_name'>Delete</span>
                         </button>
                       </div>
@@ -150,7 +150,7 @@ const Home = () => {
       <div className='chat_main_inner_setion'>    
         <div className='header_section'>
             <div className='flex items-center'>
-              <img src='src/assets/toggle.png' onClick={toggleSidebar} className='toggle_button'/>
+              <img src='assets/toggle.png' onClick={toggleSidebar} className='toggle_button'/>
               <p className='text-white'>Logo</p>
             </div>
         </div>    
@@ -187,7 +187,7 @@ const Home = () => {
             />
             <button type="submit" disabled={loading}>
               {/* {searchLoading ? 'Searching...' : 'Search'} */}
-              <img src='/src/assets/arrow_up.svg' className='search_button'/>
+              <img src='/assets/arrow_up.svg' className='search_button'/>
             </button>
           </form>
         </div>
